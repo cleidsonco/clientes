@@ -1,0 +1,60 @@
+import tkinter as tk
+import sqlite3
+
+# ===== BANCO DE DADOS =====
+conn = sqlite3.connect("contatos.db")
+cursor = conn.cursor()
+
+cursor.execute("""
+CREATE TABLE IF NOT EXISTS contatos (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    nome_empresa TEXT,
+    numero_contato TEXT,
+    email TEXT,
+    tipo_servico TEXT
+)
+""")
+conn.commit()
+
+# ===== INTERFACE =====
+window = tk.Tk()
+window.geometry('500x300')
+window.title('REGISTROS DE CONTATO')
+
+labels = ['NOME DA EMPRESA', 'NUMERO DE CONTATO', 'EMAIL', 'TIPO DE SERVIÇO']
+entries = {}
+
+for i, text in enumerate(labels):
+    tk.Label(window, text=text).grid(row=i, column=0, padx=10, pady=5)
+
+    entry = tk.Entry(window)
+    entry.grid(row=i, column=1, padx=10, pady=5)
+
+    entries[text] = entry
+
+# ===== FUNÇÃO SALVAR =====
+def salvar():
+  '''função para salvar as pessoas que eu comi o cu de quem leu'''
+    cursor.execute("""
+    INSERT INTO contatos (nome_empresa, numero_contato, email, tipo_servico)
+    VALUES (?, ?, ?, ?)
+    """, (
+        entries['NOME DA EMPRESA'].get(),
+        entries['NUMERO DE CONTATO'].get(),
+        entries['EMAIL'].get(),
+        entries['TIPO DE SERVIÇO'].get()
+    ))
+
+    conn.commit()
+
+    print("Dados salvos no banco!")
+
+    # Limpa os campos
+    for entry in entries.values():
+        entry.delete(0, tk.END)
+
+tk.Button(window, text="Salvar", command=salvar).grid(row=4, column=1, pady=10)
+
+window.mainloop()
+
+conn.close()
